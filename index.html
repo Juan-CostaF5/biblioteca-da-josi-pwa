@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#9d81ba">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Biblioteca da Josi 📚</title>
+    <link rel="manifest" href="./manifest.json">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-lilas: #9d81ba;
+            --soft-lilas: #eaddf7;
+            --dark-lilas: #6a4c93;
+            --bg: #f8f5fb;
+            --text: #333;
+            --card-bg: #ffffff;
+            --input-bg: #f0f0f0;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-fancy: 'Playfair Display', serif;
+        }
+
+        [data-theme="dark"] {
+            --bg: #121212;
+            --text: #f3e5f5;
+            --card-bg: #1e1e26;
+            --input-bg: #15151c;
+            --soft-lilas: #2d2d44;
+            --primary-lilas: #bb86fc;
+            --dark-lilas: #d0b3ff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 22px;
+            background: var(--card-bg);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-family: var(--font-fancy); font-size: 1.5rem; color: var(--primary-lilas); font-weight: bold; }
+
+        .header-controls { display: flex; gap: 10px; align-items: center; }
+        .theme-btn, #closeBtn {
+            cursor: pointer;
+            font-size: 1.4rem;
+            background: var(--soft-lilas);
+            border: none;
+            border-radius: 12px;
+            padding: 8px 16px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #closeBtn { display: none; color: var(--dark-lilas); font-weight: bold; }
+
+        .app-container { padding: 30px 20px; max-width: 1000px; margin: auto; }
+
+        #painel-literario {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            animation: fadeIn 0.5s ease;
+        }
+        .main-title {
+            grid-column: 1/-1;
+            text-align: center;
+            font-family: var(--font-fancy);
+            color: var(--dark-lilas);
+            font-size: 2.1rem;
+            margin-bottom: 10px;
+        }
+
+        .menu-card {
+            background: var(--card-bg);
+            padding: 45px 20px;
+            border-radius: 35px;
+            text-align: center;
+            cursor: pointer;
+            border: 2.5px solid var(--soft-lilas);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+        .menu-card:hover { transform: translateY(-4px); border-color: var(--primary-lilas); }
+        .icon-circle {
+            width: 96px;
+            height: 96px;
+            background: var(--soft-lilas);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+        }
+
+        .sub-page { display: none; animation: slideIn 0.35s ease; }
+        .sub-page h2 { text-align: center; font-family: var(--font-fancy); color: var(--dark-lilas); margin-bottom: 20px; }
+
+        /* Barra de busca e filtros */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 210px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1.5px solid var(--soft-lilas);
+            background: var(--card-bg);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+        }
+        .search-input:focus, .filter-select:focus { border-color: var(--primary-lilas); }
+        .filter-select {
+            padding: 12px 14px;
+            border-radius: 16px;
+            border: 1.5px solid var(--soft-lilas);
+            background: var(--card-bg);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            max-width: 220px;
+        }
+        .filter-chips { display: flex; gap: 8px; }
+        .chip-btn {
+            padding: 10px 16px;
+            border-radius: 16px;
+            border: 1.5px solid var(--soft-lilas);
+            background: var(--card-bg);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .chip-btn.active {
+            background: #6a4c93;
+            color: #fff;
+            border-color: #6a4c93;
+        }
+
+        .form-container {
+            max-width: 450px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 35px 25px;
+            border-radius: 35px;
+            border: 1px solid var(--soft-lilas);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .form-group { margin-bottom: 18px; }
+
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 15px;
+            border-radius: 18px;
+            border: 1.5px solid var(--soft-lilas);
+            background: var(--input-bg);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            transition: var(--transition);
+            outline: none;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus { border-color: var(--primary-lilas); }
+
+        .file-upload-wrapper {
+            position: relative;
+            width: 100%;
+            min-height: 58px;
+            background: var(--input-bg);
+            border-radius: 18px;
+            border: 1.5px solid var(--soft-lilas);
+            display: flex;
+            align-items: center;
+            padding: 8px 14px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .file-upload-wrapper input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+        .file-upload-label { font-size: 0.88rem; color: var(--text); opacity: 0.85; display: flex; align-items: center; gap: 10px; width: 100%; }
+        .file-upload-btn { background: #fff; color: #333; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.75rem; border: 1px solid #ddd; white-space: nowrap; }
+        #file-name-display { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .save-btn {
+            width: 100%;
+            background: #7f5ea3;
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 22px;
+            font-weight: 600;
+            font-size: 1.02rem;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+        .save-btn:hover { background: #6a4c93; }
+        .save-btn:disabled { opacity: 0.6; cursor: wait; }
+
+        .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px; margin-top: 10px; }
+        .book-item {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 14px;
+            border: 2px solid var(--soft-lilas);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.25s;
+        }
+        .book-item:hover { transform: translateY(-3px); border-color: var(--primary-lilas); }
+        .book-cover-box {
+            width: 100%;
+            height: 230px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            background: var(--soft-lilas);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+        .book-cover-box img { width: 100%; height: 100%; object-fit: cover; }
+        .jj-elegant { font-family: var(--font-fancy); font-size: 3.6rem; color: var(--primary-lilas); font-style: italic; }
+        .book-title-text { display: block; margin-top: 4px; font-weight: 600; word-break: break-word; }
+        .book-author-text { display: block; opacity: 0.7; font-size: 0.82rem; word-break: break-word; }
+
+        .progress-wrapper { margin-top: 8px; }
+        .book-progress-tag { font-size: 0.72rem; color: var(--dark-lilas); font-weight: 600; margin-bottom: 4px; }
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: var(--soft-lilas);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-lilas);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .book-actions { display: flex; justify-content: space-around; border-top: 1px solid var(--soft-lilas); padding-top: 10px; margin-top: 10px; }
+        .action-icon { background: none; border: none; cursor: pointer; font-size: 1.2rem; transition: 0.2s; opacity: 0.85; color: var(--text); }
+        .action-icon:hover { transform: scale(1.15); }
+
+        /* Modais personalizados */
+        .custom-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 3500;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            backdrop-filter: blur(2px);
+        }
+        .modal-content {
+            background: var(--card-bg);
+            padding: 26px;
+            border-radius: 28px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border: 1.5px solid var(--soft-lilas);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            animation: slideIn 0.25s ease;
+        }
+        .modal-btn-row { display: flex; gap: 10px; margin-top: 16px; }
+        .modal-btn-secondary {
+            flex: 1;
+            background: var(--input-bg);
+            color: var(--text);
+            border: none;
+            padding: 13px;
+            border-radius: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+        .modal-btn-primary {
+            flex: 1;
+            background: #7f5ea3;
+            color: #fff;
+            border: none;
+            padding: 13px;
+            border-radius: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+        .modal-btn-danger {
+            flex: 1;
+            background: #d9534f;
+            color: #fff;
+            border: none;
+            padding: 13px;
+            border-radius: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .edit-cover-actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin: 10px 0 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Cards de Marcações */
+        .mark-card {
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 20px;
+            border-left: 6px solid var(--primary-lilas);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        .mark-note-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: var(--bg);
+            border-radius: 12px;
+            font-size: 0.86rem;
+            border-left: 3px solid var(--primary-lilas);
+            word-break: break-word;
+        }
+        .mark-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid var(--soft-lilas);
+        }
+        .mark-action-btn {
+            background: var(--soft-lilas);
+            color: var(--dark-lilas);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+        .mark-action-btn.delete { background: transparent; color: #d9534f; margin-left: auto; }
+
+        .export-btn {
+            background: var(--soft-lilas);
+            color: var(--dark-lilas);
+            border: none;
+            padding: 11px 16px;
+            border-radius: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+        }
+
+        /* Toast Flutuante */
+        #toast-box {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #6a4c93;
+            color: #fff;
+            padding: 12px 22px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            z-index: 5000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            text-align: center;
+            max-width: 90%;
+        }
+        #toast-box.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Leitor de PDF */
+        #pdf-viewer-container {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 2000;
+            flex-direction: column;
+        }
+        .reader-header {
+            background: var(--card-bg);
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-bottom: 1px solid var(--soft-lilas);
+        }
+        .reader-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .reader-tools-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .mode-group { display: flex; gap: 6px; background: var(--input-bg); padding: 4px; border-radius: 20px; }
+        .mode-btn {
+            border: none;
+            background: transparent;
+            color: var(--text);
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .mode-btn.active { background: #7f5ea3; color: #fff; }
+
+        .palette { display: flex; gap: 8px; background: var(--input-bg); padding: 5px 12px; border-radius: 20px; align-items: center; }
+        .color-opt { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+        .color-opt.active { border-color: var(--dark-lilas); transform: scale(1.15); }
+
+        .zoom-controls { display: flex; gap: 6px; align-items: center; }
+        .zoom-btn {
+            background: var(--soft-lilas);
+            color: var(--dark-lilas);
+            border: none;
+            border-radius: 8px;
+            width: 30px;
+            height: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #pdf-render-area {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 10px 90px;
+            position: relative;
+            width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+        .pdf-wrapper { position: relative; display: inline-block; box-shadow: 0 4px 20px rgba(0,0,0,0.12); background: #fff; }
+        canvas { display: block; }
+
+        #draw-canvas { position: absolute; top: 0; left: 0; z-index: 10; pointer-events: none; touch-action: auto; }
+        #draw-canvas.drawing-active { pointer-events: auto; cursor: crosshair; touch-action: none; }
+
+        .textLayer {
+            position: absolute;
+            text-align: initial;
+            inset: 0;
+            overflow: hidden;
+            opacity: 1;
+            line-height: 1;
+            text-size-adjust: none;
+            forced-color-adjust: none;
+            transform-origin: 0 0;
+            z-index: 5;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .textLayer span, .textLayer br {
+            color: transparent;
+            position: absolute;
+            white-space: pre;
+            cursor: text;
+            transform-origin: 0% 0%;
+        }
+        .textLayer.marking-mode { pointer-events: auto; user-select: text; -webkit-user-select: text; }
+        .textLayer.marking-mode ::selection { background: rgba(157, 129, 186, 0.35); }
+
+        .floating-nav {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            padding: 8px 20px;
+            border-radius: 40px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            border: 2px solid var(--primary-lilas);
+            z-index: 2100;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .page-nav-btn {
+            background: var(--bg);
+            border: 1px solid var(--soft-lilas);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1.1rem;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        #page-jump-trigger { font-weight: 600; color: var(--text); min-width: 72px; text-align: center; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+        #page-jump-trigger:hover { background: var(--soft-lilas); }
+
+        #mobile-highlight-btn {
+            display: none;
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #7f5ea3;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            z-index: 2200;
+            cursor: pointer;
+        }
+
+        .empty-state { text-align: center; padding: 40px 20px; opacity: 0.7; grid-column: 1 / -1; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body data-theme="light">
+
+    <header>
+        <div class="logo">Biblioteca da Josi 📚</div>
+        <div class="header-controls">
+            <button class="theme-btn" onclick="toggleTheme()" id="themeIcon" title="Alternar tema">☀️</button>
+            <button id="closeBtn" onclick="goBack()" title="Voltar ao menu">✕</button>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <div id="painel-literario">
+            <h1 class="main-title">Seja bem-vinda, Josi</h1>
+            <div class="menu-card" onclick="openPage('page-library')">
+                <div class="icon-circle">📚</div>
+                <strong>Minha Estante</strong>
+            </div>
+            <div class="menu-card" onclick="openPage('page-add')">
+                <div class="icon-circle">➕</div>
+                <strong>Novo Livro</strong>
+            </div>
+            <div class="menu-card" onclick="openPage('page-marks')">
+                <div class="icon-circle">🏷️</div>
+                <strong>Marcações</strong>
+            </div>
+        </div>
+
+        <!-- Estante com Busca e Filtro -->
+        <div id="page-library" class="sub-page">
+            <h2>Minha Estante</h2>
+            <div class="filter-bar">
+                <input type="text" id="book-search" class="search-input" placeholder="🔍 Buscar por título ou autor..." oninput="renderBooks()">
+                <div class="filter-chips">
+                    <button class="chip-btn active" id="filter-all" onclick="setShelfFilter('all')">Todos</button>
+                    <button class="chip-btn" id="filter-fav" onclick="setShelfFilter('fav')">⭐️ Favoritos</button>
+                </div>
+            </div>
+            <div id="bookGrid" class="book-grid"></div>
+        </div>
+
+        <!-- Adicionar Livro -->
+        <div id="page-add" class="sub-page">
+            <h2>Adicionar Livro</h2>
+            <div class="form-container">
+                <div style="text-align:center; margin-bottom:25px">
+                    <div id="preview-box" class="book-cover-box" style="width:130px; height:180px; margin:auto; border:2px dashed var(--primary-lilas); background: transparent; border-radius: 18px;">
+                        <span class="jj-elegant" style="font-size: 3rem; opacity: 0.6;">JJ</span>
+                    </div>
+                    <label for="up-cover" style="cursor:pointer; color:var(--primary-lilas); font-size:0.85rem; font-weight:600; display:block; margin-top:12px;">+ ADICIONAR CAPA</label>
+                    <input type="file" id="up-cover" style="display:none" accept="image/*" onchange="previewImg(this)">
+                </div>
+                <div class="form-group"><input type="text" id="tit" placeholder="Título do Livro *"></div>
+                <div class="form-group"><input type="text" id="aut" placeholder="Autor"></div>
+                <div class="form-group">
+                    <div class="file-upload-wrapper">
+                        <div class="file-upload-label">
+                            <span class="file-upload-btn">Escolher arquivo</span>
+                            <span id="file-name-display">Nenhum arquivo escolhido</span>
+                        </div>
+                        <input type="file" id="fil" accept=".pdf,application/pdf" onchange="handleFileSelect(this)">
+                    </div>
+                </div>
+                <button id="save-book-btn" onclick="handleSave()" class="save-btn">Salvar na Biblioteca</button>
+            </div>
+        </div>
+
+        <!-- Marcações com Filtro, Nota e Exportação -->
+        <div id="page-marks" class="sub-page">
+            <h2>Marcações Salvas</h2>
+            <div class="filter-bar">
+                <input type="text" id="marks-search" class="search-input" placeholder="🔍 Buscar nas marcações ou notas..." oninput="renderMarks()">
+                <select id="marks-book-filter" class="filter-select" onchange="renderMarks()">
+                    <option value="">Todos os livros</option>
+                </select>
+                <button class="export-btn" onclick="exportMarks()">📥 Exportar .txt</button>
+            </div>
+            <div id="marksGrid" style="display: flex; flex-direction: column; gap: 15px;"></div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Livro (com Capa!) -->
+    <div id="editModal" class="custom-modal-overlay">
+        <div class="modal-content">
+            <h3 style="font-family: var(--font-fancy); color: var(--primary-lilas); margin:0 0 15px;">Editar Livro</h3>
+            <div id="edit-preview-box" class="book-cover-box" style="width:100px; height:140px; margin:auto; border:2px dashed var(--primary-lilas); background: transparent; border-radius: 14px;">
+                <span class="jj-elegant" style="font-size: 2.3rem; opacity: 0.6;">JJ</span>
+            </div>
+            <div class="edit-cover-actions">
+                <label for="edit-cover-input" style="cursor:pointer; color:var(--primary-lilas);">🖼️ Trocar Capa</label>
+                <span onclick="removeEditCover()" style="cursor:pointer; color:#d9534f;">🗑️ Sem Capa</span>
+            </div>
+            <input type="file" id="edit-cover-input" style="display:none" accept="image/*" onchange="previewEditImg(this)">
+
+            <input type="text" id="edit-tit" style="margin-bottom: 12px;" placeholder="Título">
+            <input type="text" id="edit-aut" style="margin-bottom: 6px;" placeholder="Autor">
+            <div class="modal-btn-row">
+                <button onclick="closeEdit()" class="modal-btn-secondary">Cancelar</button>
+                <button onclick="saveEdit()" class="modal-btn-primary">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação Lilás -->
+    <div id="confirmModal" class="custom-modal-overlay">
+        <div class="modal-content">
+            <h3 id="confirm-title" style="font-family: var(--font-fancy); color: var(--primary-lilas); margin:0 0 10px;">Confirmação</h3>
+            <p id="confirm-message" style="margin:0 0 10px; font-size:0.95rem; line-height:1.5;"></p>
+            <div class="modal-btn-row">
+                <button id="confirm-cancel-btn" class="modal-btn-secondary">Cancelar</button>
+                <button id="confirm-ok-btn" class="modal-btn-danger">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Input Lilás (Pular página / Escrever Nota) -->
+    <div id="promptModal" class="custom-modal-overlay">
+        <div class="modal-content">
+            <h3 id="prompt-title" style="font-family: var(--font-fancy); color: var(--primary-lilas); margin:0 0 12px;">Editar</h3>
+            <div id="prompt-input-container"></div>
+            <div class="modal-btn-row">
+                <button id="prompt-cancel-btn" class="modal-btn-secondary">Cancelar</button>
+                <button id="prompt-ok-btn" class="modal-btn-primary">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leitor de PDF -->
+    <div id="pdf-viewer-container">
+        <div class="reader-header">
+            <div class="reader-top-row">
+                <button onclick="closeReader()" style="background:none; border:none; font-size:1.6rem; cursor:pointer; color:var(--text); padding:0 6px;">✕</button>
+                <span id="reading-title" style="font-weight:600; color:var(--primary-lilas); flex:1; text-align:center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px;">Lendo...</span>
+                <div class="zoom-controls">
+                    <button class="zoom-btn" onclick="changeZoom(-0.15)" title="Diminuir zoom">➖</button>
+                    <button class="zoom-btn" onclick="changeZoom(0.15)" title="Aumentar zoom">➕</button>
+                </div>
+            </div>
+
+            <div class="reader-tools-row">
+                <div class="mode-group">
+                    <button class="mode-btn active" id="mode-read" onclick="setReaderMode('read')">👁️ Ler</button>
+                    <button class="mode-btn" id="mode-highlight" onclick="setReaderMode('highlight')">🖍️ Grifar</button>
+                    <button class="mode-btn" id="mode-draw" onclick="setReaderMode('draw')">✏️ Caneta</button>
+                </div>
+
+                <div class="palette">
+                    <div class="color-opt" style="background: #ffb6c1;" onclick="setPen('rosa', this)"></div>
+                    <div class="color-opt active" style="background: #9d81ba;" onclick="setPen('lilas', this)"></div>
+                    <div class="color-opt" style="background: #add8e6;" onclick="setPen('azul', this)"></div>
+                    <button onclick="clearCurrentPageAnnotations()" style="background:none; border:none; font-size:0.75rem; font-weight:bold; cursor:pointer; margin-left:4px; color:var(--text);">LIMPAR PÁG.</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="pdf-render-area">
+            <div class="pdf-wrapper">
+                <canvas id="the-canvas"></canvas>
+                <canvas id="draw-canvas"></canvas>
+                <div id="text-layer" class="textLayer"></div>
+            </div>
+        </div>
+
+        <button id="mobile-highlight-btn" onclick="handleTextSelection()">🖍️ Grifar seleção</button>
+
+        <div class="floating-nav">
+            <button class="page-nav-btn" onclick="changePage(-1)">◀</button>
+            <div id="page-jump-trigger" onclick="jumpToPage()" title="Clique para ir direto para uma página">
+                <span id="page-num">1</span> / <span id="page-count">0</span>
+            </div>
+            <button class="page-nav-btn" onclick="changePage(1)">▶</button>
+        </div>
+    </div>
+
+    <!-- Aviso Flutuante (Toast) -->
+    <div id="toast-box"></div>
+
+    <script>
+        if ("serviceWorker" in navigator && location.protocol !== "file:") {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+        }
+
+        // Restaura tema salvo
+        (function initTheme() {
+            const savedTheme = localStorage.getItem("josi_theme") || "light";
+            document.body.setAttribute("data-theme", savedTheme);
+            document.getElementById("themeIcon").innerText = savedTheme === "dark" ? "🌙" : "☀️";
+        })();
+
+        let db, pdfDoc = null, pageNum = 1, baseZoom = 1.0, zoomFactor = 1.0;
+        let currentBookId = null, currentBookTitle = "", editBookId = null;
+        let isDrawing = false, lastX = 0, lastY = 0;
+        let selectedColor = "rgba(157, 129, 186, 0.42)";
+        let readerMode = "read";
+        let renderTask = null;
+        let tempCover = null, editTempCover = null;
+        let shelfFilter = "all";
+        let toastTimer = null;
+
+        const canvas = document.getElementById("the-canvas"), ctx = canvas.getContext("2d");
+        const dCanvas = document.getElementById("draw-canvas"), dctx = dCanvas.getContext("2d");
+        const pdfjsLib = window["pdfjs-dist/build/pdf"];
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js";
+
+        const request = indexedDB.open("JosiBooksDB", 7);
+        request.onupgradeneeded = (e) => {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains("livros")) db.createObjectStore("livros", { keyPath: "id", autoIncrement: true });
+            if (!db.objectStoreNames.contains("trechos")) db.createObjectStore("trechos", { keyPath: "id", autoIncrement: true });
+            if (!db.objectStoreNames.contains("desenhos")) db.createObjectStore("desenhos", { keyPath: "chave" });
+        };
+        request.onsuccess = (e) => {
+            db = e.target.result;
+            renderBooks();
+        };
+
+        // Toast e Modais Personalizados
+        function showToast(msg) {
+            const box = document.getElementById("toast-box");
+            box.textContent = msg;
+            box.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.remove("show"), 2600);
+        }
+
+        function customConfirm(message, title = "Confirmação") {
+            return new Promise((resolve) => {
+                const modal = document.getElementById("confirmModal");
+                document.getElementById("confirm-title").textContent = title;
+                document.getElementById("confirm-message").textContent = message;
+                modal.style.display = "flex";
+
+                const cleanup = (result) => {
+                    modal.style.display = "none";
+                    okBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    resolve(result);
+                };
+                const okBtn = document.getElementById("confirm-ok-btn");
+                const cancelBtn = document.getElementById("confirm-cancel-btn");
+                okBtn.onclick = () => cleanup(true);
+                cancelBtn.onclick = () => cleanup(false);
+            });
+        }
+
+        function customPrompt({ title, placeholder = "", defaultValue = "", multiline = false, type = "text" }) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById("promptModal");
+                const container = document.getElementById("prompt-input-container");
+                document.getElementById("prompt-title").textContent = title;
+                container.innerHTML = "";
+
+                const input = document.createElement(multiline ? "textarea" : "input");
+                if (!multiline) input.type = type;
+                else input.rows = 3;
+                input.placeholder = placeholder;
+                input.value = defaultValue;
+                container.appendChild(input);
+
+                modal.style.display = "flex";
+                setTimeout(() => input.focus(), 50);
+
+                const cleanup = (val) => {
+                    modal.style.display = "none";
+                    okBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    resolve(val);
+                };
+
+                const okBtn = document.getElementById("prompt-ok-btn");
+                const cancelBtn = document.getElementById("prompt-cancel-btn");
+                okBtn.onclick = () => cleanup(input.value);
+                cancelBtn.onclick = () => cleanup(null);
+                if (!multiline) {
+                    input.onkeydown = (e) => { if (e.key === "Enter") cleanup(input.value); };
+                }
+            });
+        }
+
+        function openPage(id) {
+            document.getElementById("painel-literario").style.display = "none";
+            document.querySelectorAll(".sub-page").forEach((p) => (p.style.display = "none"));
+            document.getElementById(id).style.display = "block";
+            document.getElementById("closeBtn").style.display = "flex";
+            if (id === "page-library") renderBooks();
+            if (id === "page-marks") renderMarks();
+        }
+
+        function goBack() {
+            document.querySelectorAll(".sub-page").forEach((p) => (p.style.display = "none"));
+            document.getElementById("painel-literario").style.display = "grid";
+            document.getElementById("closeBtn").style.display = "none";
+        }
+
+        function setShelfFilter(filter) {
+            shelfFilter = filter;
+            document.getElementById("filter-all").classList.toggle("active", filter === "all");
+            document.getElementById("filter-fav").classList.toggle("active", filter === "fav");
+            renderBooks();
+        }
+
+        function setReaderMode(mode) {
+            readerMode = mode;
+            document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+            document.getElementById("mode-" + mode).classList.add("active");
+
+            const textLayerDiv = document.getElementById("text-layer");
+            const mobileBtn = document.getElementById("mobile-highlight-btn");
+
+            if (mode === "read") {
+                dCanvas.classList.remove("drawing-active");
+                textLayerDiv.classList.remove("marking-mode");
+                mobileBtn.style.display = "none";
+                window.getSelection().removeAllRanges();
+            } else if (mode === "highlight") {
+                dCanvas.classList.remove("drawing-active");
+                textLayerDiv.classList.add("marking-mode");
+            } else if (mode === "draw") {
+                dCanvas.classList.add("drawing-active");
+                textLayerDiv.classList.remove("marking-mode");
+                mobileBtn.style.display = "none";
+                window.getSelection().removeAllRanges();
+            }
+        }
+
+        function setPen(color, el) {
+            const colors = {
+                rosa: "rgba(255, 182, 193, 0.45)",
+                lilas: "rgba(157, 129, 186, 0.42)",
+                azul: "rgba(173, 216, 230, 0.45)"
+            };
+            selectedColor = colors[color];
+            document.querySelectorAll(".color-opt").forEach((opt) => opt.classList.remove("active"));
+            el.classList.add("active");
+        }
+
+        async function openReader(id, targetPage = null) {
+            db.transaction(["livros"]).objectStore("livros").get(id).onsuccess = async (e) => {
+                const book = e.target.result;
+                if (!book) {
+                    showToast("Esse livro não está mais na estante.");
+                    return;
+                }
+
+                currentBookId = book.id;
+                currentBookTitle = book.titulo;
+                pageNum = targetPage || book.ultimaPagina || 1;
+                zoomFactor = 1.0;
+
+                const pdfSource = typeof book.arquivo === "string"
+                    ? book.arquivo
+                    : { data: new Uint8Array(book.arquivo.slice(0)) };
+
+                pdfDoc = await pdfjsLib.getDocument(pdfSource).promise;
+                if (pageNum > pdfDoc.numPages || pageNum < 1) pageNum = 1;
+
+                document.getElementById("reading-title").textContent = currentBookTitle;
+                document.getElementById("pdf-viewer-container").style.display = "flex";
+                document.getElementById("page-count").textContent = pdfDoc.numPages;
+
+                const firstPage = await pdfDoc.getPage(1);
+                const viewport = firstPage.getViewport({ scale: 1 });
+                baseZoom = Math.min((window.innerWidth * 0.94) / viewport.width, 1.8);
+
+                setReaderMode("read");
+                await renderPage();
+                saveBookProgress();
+            };
+        }
+
+        async function renderPage() {
+            if (!pdfDoc) return;
+
+            if (renderTask) {
+                try { renderTask.cancel(); } catch (_) {}
+            }
+
+            const page = await pdfDoc.getPage(pageNum);
+            const currentZoom = baseZoom * zoomFactor;
+            const viewport = page.getViewport({ scale: currentZoom });
+            const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(viewport.width * outputScale);
+            canvas.height = Math.floor(viewport.height * outputScale);
+            canvas.style.width = Math.floor(viewport.width) + "px";
+            canvas.style.height = Math.floor(viewport.height) + "px";
+
+            dCanvas.width = Math.floor(viewport.width);
+            dCanvas.height = Math.floor(viewport.height);
+            dctx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+
+            const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
+            renderTask = page.render({ canvasContext: ctx, transform, viewport });
+
+            try {
+                await renderTask.promise;
+            } catch (err) {
+                if (err.name === "RenderingCancelledException") return;
+            }
+
+            const textLayerDiv = document.getElementById("text-layer");
+            textLayerDiv.innerHTML = "";
+            textLayerDiv.style.width = Math.floor(viewport.width) + "px";
+            textLayerDiv.style.height = Math.floor(viewport.height) + "px";
+            textLayerDiv.style.setProperty("--scale-factor", viewport.scale);
+
+            const textContent = await page.getTextContent();
+            const textLayerTask = pdfjsLib.renderTextLayer({
+                textContentSource: textContent,
+                container: textLayerDiv,
+                viewport: viewport,
+                textDivs: []
+            });
+            await textLayerTask.promise;
+
+            document.getElementById("page-num").textContent = pageNum;
+            document.getElementById("pdf-render-area").scrollTop = 0;
+
+            restorePageHighlights();
+            restorePageDrawing();
+        }
+
+        function saveBookProgress() {
+            if (!currentBookId || !pdfDoc) return;
+            const store = db.transaction(["livros"], "readwrite").objectStore("livros");
+            store.get(currentBookId).onsuccess = (e) => {
+                const book = e.target.result;
+                if (!book) return;
+                book.ultimaPagina = pageNum;
+                book.totalPaginas = pdfDoc.numPages;
+                store.put(book);
+            };
+        }
+
+        function changeZoom(delta) {
+            if (!pdfDoc) return;
+            zoomFactor = Math.min(2.4, Math.max(0.6, +(zoomFactor + delta).toFixed(2)));
+            renderPage();
+        }
+
+        function changePage(delta) {
+            if (pdfDoc && pageNum + delta > 0 && pageNum + delta <= pdfDoc.numPages) {
+                pageNum += delta;
+                saveBookProgress();
+                renderPage();
+            }
+        }
+
+        async function jumpToPage() {
+            if (!pdfDoc) return;
+            const input = await customPrompt({
+                title: "Ir para página",
+                placeholder: `Digite um número de 1 a ${pdfDoc.numPages}`,
+                defaultValue: String(pageNum),
+                type: "number"
+            });
+            if (input === null) return;
+            const target = parseInt(input, 10);
+            if (!isNaN(target) && target >= 1 && target <= pdfDoc.numPages) {
+                pageNum = target;
+                saveBookProgress();
+                renderPage();
+            } else {
+                showToast(`Digite uma página entre 1 e ${pdfDoc.numPages}.`);
+            }
+        }
+
+        // Caneta
+        function getPos(e) {
+            const rect = dCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function startDrawing(e) {
+            if (readerMode !== "draw") return;
+            isDrawing = true;
+            const pos = getPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function draw(e) {
+            if (!isDrawing || readerMode !== "draw") return;
+            const pos = getPos(e);
+            dctx.beginPath();
+            dctx.strokeStyle = selectedColor;
+            dctx.lineWidth = 18;
+            dctx.lineCap = "round";
+            dctx.moveTo(lastX, lastY);
+            dctx.lineTo(pos.x, pos.y);
+            dctx.stroke();
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function stopDrawing() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            savePageDrawing();
+        }
+
+        function savePageDrawing() {
+            if (!currentBookId) return;
+            const chave = `${currentBookId}_${pageNum}`;
+            const imagemDataUrl = dCanvas.toDataURL("image/png");
+            db.transaction(["desenhos"], "readwrite").objectStore("desenhos").put({
+                chave,
+                livroId: currentBookId,
+                pagina: pageNum,
+                imagemDataUrl
+            });
+        }
+
+        function restorePageDrawing() {
+            if (!currentBookId) return;
+            const chave = `${currentBookId}_${pageNum}`;
+            db.transaction(["desenhos"]).objectStore("desenhos").get(chave).onsuccess = (e) => {
+                const saved = e.target.result;
+                if (!saved || !saved.imagemDataUrl) return;
+                const img = new Image();
+                img.onload = () => {
+                    dctx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+                    dctx.drawImage(img, 0, 0, dCanvas.width, dCanvas.height);
+                };
+                img.src = saved.imagemDataUrl;
+            };
+        }
+
+        // Grifo de Texto
+        function handleTextSelection() {
+            if (readerMode !== "highlight") return;
+
+            const selection = window.getSelection();
+            const textoEncontrado = selection ? selection.toString().trim() : "";
+            if (textoEncontrado.length < 2) {
+                document.getElementById("mobile-highlight-btn").style.display = "none";
+                return;
+            }
+
+            const spans = Array.from(document.getElementById("text-layer").querySelectorAll("span"));
+            const spanIndices = [];
+
+            spans.forEach((span, index) => {
+                if (selection.containsNode(span, true)) {
+                    span.style.backgroundColor = selectedColor;
+                    span.style.borderRadius = "4px";
+                    spanIndices.push(index);
+                }
+            });
+
+            if (spanIndices.length > 0) {
+                db.transaction(["trechos"], "readwrite").objectStore("trechos").add({
+                    livroId: currentBookId,
+                    livro: currentBookTitle,
+                    pagina: pageNum,
+                    texto: textoEncontrado,
+                    cor: selectedColor,
+                    nota: "",
+                    spanIndices,
+                    data: new Date().toLocaleDateString("pt-BR")
+                });
+                showToast("Trecho salvo em Marcações! 🖍️");
+            }
+
+            selection.removeAllRanges();
+            document.getElementById("mobile-highlight-btn").style.display = "none";
+        }
+
+        function restorePageHighlights() {
+            if (!currentBookId) return;
+            const spans = document.getElementById("text-layer").querySelectorAll("span");
+            db.transaction(["trechos"]).objectStore("trechos").openCursor().onsuccess = (e) => {
+                const cursor = e.target.result;
+                if (cursor) {
+                    const m = cursor.value;
+                    if (m.livroId === currentBookId && m.pagina === pageNum && Array.isArray(m.spanIndices)) {
+                        m.spanIndices.forEach((idx) => {
+                            if (spans[idx]) {
+                                spans[idx].style.backgroundColor = m.cor || "rgba(157, 129, 186, 0.42)";
+                                spans[idx].style.borderRadius = "4px";
+                            }
+                        });
+                    }
+                    cursor.continue();
+                }
+            };
+        }
+
+        document.getElementById("text-layer").addEventListener("mouseup", () => {
+            if (!("ontouchstart" in window)) handleTextSelection();
+        });
+
+        document.addEventListener("selectionchange", () => {
+            if (readerMode !== "highlight") return;
+            const sel = window.getSelection();
+            const txt = sel ? sel.toString().trim() : "";
+            const btn = document.getElementById("mobile-highlight-btn");
+            if ("ontouchstart" in window) {
+                btn.style.display = txt.length >= 2 ? "block" : "none";
+            }
+        });
+
+        async function clearCurrentPageAnnotations() {
+            if (!currentBookId) return;
+            const ok = await customConfirm(`Deseja limpar os desenhos e grifos da página ${pageNum}?`, "Limpar Página");
+            if (!ok) return;
+
+            dctx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+            document.querySelectorAll("#text-layer span").forEach((s) => (s.style.backgroundColor = "transparent"));
+
+            const chave = `${currentBookId}_${pageNum}`;
+            db.transaction(["desenhos"], "readwrite").objectStore("desenhos").delete(chave);
+
+            const store = db.transaction(["trechos"], "readwrite").objectStore("trechos");
+            store.openCursor().onsuccess = (e) => {
+                const cursor = e.target.result;
+                if (cursor) {
+                    const m = cursor.value;
+                    if (m.livroId === currentBookId && m.pagina === pageNum) cursor.delete();
+                    cursor.continue();
+                }
+            };
+            showToast(`Anotações da página ${pageNum} removidas.`);
+        }
+
+        function closeReader() {
+            document.getElementById("pdf-viewer-container").style.display = "none";
+            document.getElementById("mobile-highlight-btn").style.display = "none";
+            pdfDoc = null;
+            currentBookId = null;
+            if (document.getElementById("page-library").style.display === "block") renderBooks();
+        }
+
+        // Cadastro de Livro
+        function handleFileSelect(input) {
+            const label = document.getElementById("file-name-display");
+            label.innerText = (input.files && input.files[0]) ? input.files[0].name : "Nenhum arquivo escolhido";
+        }
+
+        function previewImg(input) {
+            if (input.files && input.files[0]) {
+                const r = new FileReader();
+                r.onload = (e) => {
+                    tempCover = e.target.result;
+                    const box = document.getElementById("preview-box");
+                    box.innerHTML = "";
+                    const img = document.createElement("img");
+                    img.src = tempCover;
+                    box.appendChild(img);
+                };
+                r.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function handleSave() {
+            const titleEl = document.getElementById("tit");
+            const authorEl = document.getElementById("aut");
+            const fileEl = document.getElementById("fil");
+            const saveBtn = document.getElementById("save-book-btn");
+
+            const titleInput = titleEl.value.trim();
+            const fileInput = fileEl.files[0];
+
+            if (!titleInput || !fileInput) {
+                return showToast("Preencha o título e escolha o arquivo PDF!");
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Salvando livro...";
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const transaction = db.transaction(["livros"], "readwrite");
+                const store = transaction.objectStore("livros");
+
+                const requestAdd = store.add({
+                    titulo: titleInput,
+                    autor: authorEl.value.trim(),
+                    capa: tempCover,
+                    arquivo: e.target.result,
+                    favorito: false,
+                    ultimaPagina: 1,
+                    totalPaginas: 0
+                });
+
+                requestAdd.onsuccess = () => {
+                    titleEl.value = "";
+                    authorEl.value = "";
+                    fileEl.value = "";
+                    tempCover = null;
+                    document.getElementById("file-name-display").innerText = "Nenhum arquivo escolhido";
+                    document.getElementById("preview-box").innerHTML = '<span class="jj-elegant" style="font-size: 3rem; opacity: 0.6;">JJ</span>';
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = "Salvar na Biblioteca";
+                    showToast("Livro adicionado à estante! 📚");
+                    openPage("page-library");
+                };
+
+                requestAdd.onerror = () => {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = "Salvar na Biblioteca";
+                    showToast("Erro ao salvar o livro no aparelho.");
+                };
+            };
+            reader.readAsArrayBuffer(fileInput);
+        }
+
+        // Renderizar Estante com Busca, Favoritos e Barra de Progresso
+        function renderBooks() {
+            const grid = document.getElementById("bookGrid");
+            const query = (document.getElementById("book-search").value || "").trim().toLowerCase();
+            grid.innerHTML = "";
+            let totalInDb = 0;
+            let visibleCount = 0;
+
+            db.transaction(["livros"]).objectStore("livros").openCursor().onsuccess = (e) => {
+                const cursor = e.target.result;
+                if (cursor) {
+                    totalInDb++;
+                    const b = cursor.value;
+                    const matchesFilter = shelfFilter === "all" || (shelfFilter === "fav" && b.favorito);
+                    const matchesSearch = !query ||
+                        (b.titulo && b.titulo.toLowerCase().includes(query)) ||
+                        (b.autor && b.autor.toLowerCase().includes(query));
+
+                    if (matchesFilter && matchesSearch) {
+                        visibleCount++;
+                        const item = document.createElement("div");
+                        item.className = "book-item";
+
+                        const topGroup = document.createElement("div");
+                        const coverBox = document.createElement("div");
+                        coverBox.className = "book-cover-box";
+                        coverBox.onclick = () => openReader(b.id);
+
+                        if (b.capa) {
+                            const img = document.createElement("img");
+                            img.src = b.capa;
+                            coverBox.appendChild(img);
+                        } else {
+                            const jj = document.createElement("span");
+                            jj.className = "jj-elegant";
+                            jj.textContent = "JJ";
+                            coverBox.appendChild(jj);
+                        }
+
+                        const titleStrong = document.createElement("strong");
+                        titleStrong.className = "book-title-text";
+                        titleStrong.textContent = b.titulo;
+
+                        const authorSmall = document.createElement("small");
+                        authorSmall.className = "book-author-text";
+                        authorSmall.textContent = b.autor || "Sem autor";
+
+                        topGroup.append(coverBox, titleStrong, authorSmall);
+
+                        if (b.totalPaginas > 0) {
+                            const pct = Math.min(100, Math.round(((b.ultimaPagina || 1) / b.totalPaginas) * 100));
+                            const progWrap = document.createElement("div");
+                            progWrap.className = "progress-wrapper";
+
+                            const progressTag = document.createElement("div");
+                            progressTag.className = "book-progress-tag";
+                            progressTag.textContent = `Pág. ${b.ultimaPagina || 1}/${b.totalPaginas} • ${pct}%`;
+
+                            const track = document.createElement("div");
+                            track.className = "progress-track";
+                            const fill = document.createElement("div");
+                            fill.className = "progress-fill";
+                            fill.style.width = `${pct}%`;
+
+                            track.appendChild(fill);
+                            progWrap.append(progressTag, track);
+                            topGroup.appendChild(progWrap);
+                        }
+
+                        const actions = document.createElement("div");
+                        actions.className = "book-actions";
+
+                        const favBtn = document.createElement("button");
+                        favBtn.className = "action-icon";
+                        favBtn.title = "Favoritar";
+                        favBtn.textContent = b.favorito ? "⭐️" : "☆";
+                        favBtn.onclick = () => toggleFav(b.id);
+
+                        const editBtn = document.createElement("button");
+                        editBtn.className = "action-icon";
+                        editBtn.title = "Editar";
+                        editBtn.textContent = "✏️";
+                        editBtn.onclick = () => openEdit(b.id);
+
+                        const delBtn = document.createElement("button");
+                        delBtn.className = "action-icon";
+                        delBtn.title = "Excluir";
+                        delBtn.textContent = "🗑️";
+                        delBtn.onclick = () => deleteBook(b.id, b.titulo);
+
+                        actions.append(favBtn, editBtn, delBtn);
+                        item.append(topGroup, actions);
+                        grid.appendChild(item);
+                    }
+                    cursor.continue();
+                } else if (visibleCount === 0) {
+                    const msg = totalInDb === 0
+                        ? 'Sua estante ainda está vazia. Adicione seu primeiro livro em "Novo Livro" ✨'
+                        : "Nenhum livro encontrado com esse filtro ou busca.";
+                    grid.innerHTML = `<div class="empty-state">${msg}</div>`;
+                }
+            };
+        }
+
+        // Renderizar Marcações com Filtro, Nota, Copiar e Ir para Página
+        function renderMarks() {
+            const grid = document.getElementById("marksGrid");
+            const selectEl = document.getElementById("marks-book-filter");
+            const searchQuery = (document.getElementById("marks-search").value || "").trim().toLowerCase();
+            const selectedBook = selectEl.value;
+
+            const allMarks = [];
+            const bookNames = new Set();
+
+            db.transaction(["trechos"]).objectStore("trechos").openCursor().onsuccess = (e) => {
+                const cursor = e.target.result;
+                if (cursor) {
+                    allMarks.push(cursor.value);
+                    if (cursor.value.livro) bookNames.add(cursor.value.livro);
+                    cursor.continue();
+                } else {
+                    // Atualiza opções do filtro de livros mantendo a seleção atual
+                    selectEl.innerHTML = '<option value="">Todos os livros</option>';
+                    Array.from(bookNames).sort().forEach((name) => {
+                        const opt = document.createElement("option");
+                        opt.value = name;
+                        opt.textContent = name;
+                        if (name === selectedBook) opt.selected = true;
+                        selectEl.appendChild(opt);
+                    });
+
+                    const filtered = allMarks.reverse().filter((m) => {
+                        const matchBook = !selectedBook || m.livro === selectedBook;
+                        const matchSearch = !searchQuery ||
+                            (m.texto && m.texto.toLowerCase().includes(searchQuery)) ||
+                            (m.nota && m.nota.toLowerCase().includes(searchQuery)) ||
+                            (m.livro && m.livro.toLowerCase().includes(searchQuery));
+                        return matchBook && matchSearch;
+                    });
+
+                    grid.innerHTML = "";
+                    if (filtered.length === 0) {
+                        const msg = allMarks.length === 0
+                            ? "Nenhuma marcação salva ainda. Use o botão 🖍️ Grifar dentro de um livro!"
+                            : "Nenhuma marcação encontrada para essa busca.";
+                        grid.innerHTML = `<div class="empty-state">${msg}</div>`;
+                        return;
+                    }
+
+                    filtered.forEach((m) => {
+                        const card = document.createElement("div");
+                        card.className = "mark-card";
+                        if (m.cor) card.style.borderLeftColor = m.cor.replace(/0\.4\d?/, "0.9");
+
+                        const meta = document.createElement("small");
+                        meta.style.cssText = "color: var(--primary-lilas); font-weight: bold; text-transform: uppercase; font-size: 0.72rem; display:block;";
+                        const pgText = m.pagina ? ` • Pág. ${m.pagina}` : "";
+                        meta.textContent = `${m.livro}${pgText} • ${m.data}`;
+
+                        const quote = document.createElement("p");
+                        quote.style.cssText = "font-style: italic; margin: 10px 0 0; line-height: 1.5; word-break: break-word;";
+                        quote.textContent = `"${m.texto}"`;
+
+                        card.append(meta, quote);
+
+                        if (m.nota) {
+                            const noteBox = document.createElement("div");
+                            noteBox.className = "mark-note-box";
+                            noteBox.textContent = `📝 ${m.nota}`;
+                            card.appendChild(noteBox);
+                        }
+
+                        const actions = document.createElement("div");
+                        actions.className = "mark-actions";
+
+                        if (m.livroId && m.pagina) {
+                            const goBtn = document.createElement("button");
+                            goBtn.className = "mark-action-btn";
+                            goBtn.textContent = `📖 Pág. ${m.pagina}`;
+                            goBtn.onclick = () => openReader(m.livroId, m.pagina);
+                            actions.appendChild(goBtn);
+                        }
+
+                        const noteBtn = document.createElement("button");
+                        noteBtn.className = "mark-action-btn";
+                        noteBtn.textContent = m.nota ? "📝 Editar nota" : "📝 Nota";
+                        noteBtn.onclick = () => editMarkNote(m.id, m.nota || "");
+                        actions.appendChild(noteBtn);
+
+                        const copyBtn = document.createElement("button");
+                        copyBtn.className = "mark-action-btn";
+                        copyBtn.textContent = "📋 Copiar";
+                        copyBtn.onclick = () => copyText(`"${m.texto}" — ${m.livro}`);
+                        actions.appendChild(copyBtn);
+
+                        const delBtn = document.createElement("button");
+                        delBtn.className = "mark-action-btn delete";
+                        delBtn.textContent = "🗑️ Apagar";
+                        delBtn.onclick = () => deleteMark(m.id);
+                        actions.appendChild(delBtn);
+
+                        card.appendChild(actions);
+                        grid.appendChild(card);
+                    });
+                }
+            };
+        }
+
+        async function editMarkNote(markId, currentNote) {
+            const nota = await customPrompt({
+                title: "Nota pessoal",
+                placeholder: "Escreva seu comentário sobre esse trecho...",
+                defaultValue: currentNote,
+                multiline: true
+            });
+            if (nota === null) return;
+
+            const store = db.transaction(["trechos"], "readwrite").objectStore("trechos");
+            store.get(markId).onsuccess = (e) => {
+                const m = e.target.result;
+                if (!m) return;
+                m.nota = nota.trim();
+                store.put(m).onsuccess = () => {
+                    showToast(m.nota ? "Nota salva! 📝" : "Nota removida.");
+                    renderMarks();
+                };
+            };
+        }
+
+        function copyText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast("Trecho copiado! 📋")).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast("Trecho copiado! 📋");
+        }
+
+        function exportMarks() {
+            const lines = [];
+            db.transaction(["trechos"]).objectStore("trechos").openCursor().onsuccess = (e) => {
+                const cursor = e.target.result;
+                if (cursor) {
+                    const m = cursor.value;
+                    const pg = m.pagina ? ` (Pág. ${m.pagina})` : "";
+                    const nota = m.nota ? `\nNota: ${m.nota}` : "";
+                    lines.push(`[${m.livro}${pg} - ${m.data}]\n"${m.texto}"${nota}\n`);
+                    cursor.continue();
+                } else {
+                    if (lines.length === 0) return showToast("Você ainda não possui marcações para exportar.");
+                    const blob = new Blob([lines.join("\n---\n\n")], { type: "text/plain;charset=utf-8" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "marcacoes-biblioteca-josi.txt";
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast("Arquivo .txt baixado! 📥");
+                }
+            };
+        }
+
+        async function deleteMark(id) {
+            const ok = await customConfirm("Deseja apagar esta marcação?", "Apagar Marcação");
+            if (!ok) return;
+            db.transaction(["trechos"], "readwrite").objectStore("trechos").delete(id).onsuccess = () => {
+                showToast("Marcação removida.");
+                renderMarks();
+            };
+        }
+
+        async function deleteBook(id, title) {
+            const ok = await customConfirm(`Remover "${title}" da sua estante? (Suas marcações salvas continuam na aba Marcações.)`, "Excluir Livro");
+            if (!ok) return;
+
+            db.transaction(["livros"], "readwrite").objectStore("livros").delete(id).onsuccess = () => {
+                // Limpa os desenhos vinculados a esse livro para liberar espaço
+                const drawStore = db.transaction(["desenhos"], "readwrite").objectStore("desenhos");
+                drawStore.openCursor().onsuccess = (ev) => {
+                    const cursor = ev.target.result;
+                    if (cursor) {
+                        if (cursor.value.livroId === id) cursor.delete();
+                        cursor.continue();
+                    }
+                };
+                showToast("Livro removido da estante.");
+                renderBooks();
+            };
+        }
+
+        function toggleFav(id) {
+            const store = db.transaction(["livros"], "readwrite").objectStore("livros");
+            store.get(id).onsuccess = (e) => {
+                const d = e.target.result;
+                if (!d) return;
+                d.favorito = !d.favorito;
+                store.put(d).onsuccess = () => {
+                    showToast(d.favorito ? "Adicionado aos favoritos ⭐️" : "Removido dos favoritos");
+                    renderBooks();
+                };
+            };
+        }
+
+        function toggleTheme() {
+            const isDark = document.body.getAttribute("data-theme") === "dark";
+            const next = isDark ? "light" : "dark";
+            document.body.setAttribute("data-theme", next);
+            document.getElementById("themeIcon").innerText = next === "dark" ? "🌙" : "☀️";
+            localStorage.setItem("josi_theme", next);
+        }
+
+        // Edição Completa (Título, Autor e Capa)
+        function updateEditCoverPreview() {
+            const box = document.getElementById("edit-preview-box");
+            box.innerHTML = "";
+            if (editTempCover) {
+                const img = document.createElement("img");
+                img.src = editTempCover;
+                box.appendChild(img);
+            } else {
+                box.innerHTML = '<span class="jj-elegant" style="font-size: 2.3rem; opacity: 0.6;">JJ</span>';
+            }
+        }
+
+        function previewEditImg(input) {
+            if (input.files && input.files[0]) {
+                const r = new FileReader();
+                r.onload = (e) => {
+                    editTempCover = e.target.result;
+                    updateEditCoverPreview();
+                };
+                r.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeEditCover() {
+            editTempCover = null;
+            document.getElementById("edit-cover-input").value = "";
+            updateEditCoverPreview();
+        }
+
+        function openEdit(id) {
+            editBookId = id;
+            db.transaction(["livros"]).objectStore("livros").get(id).onsuccess = (e) => {
+                const b = e.target.result;
+                if (!b) return;
+                document.getElementById("edit-tit").value = b.titulo || "";
+                document.getElementById("edit-aut").value = b.autor || "";
+                document.getElementById("edit-cover-input").value = "";
+                editTempCover = b.capa || null;
+                updateEditCoverPreview();
+                document.getElementById("editModal").style.display = "flex";
+            };
+        }
+
+        function closeEdit() { document.getElementById("editModal").style.display = "none"; }
+
+        function saveEdit() {
+            const store = db.transaction(["livros"], "readwrite").objectStore("livros");
+            store.get(editBookId).onsuccess = (e) => {
+                const data = e.target.result;
+                if (!data) return;
+                const newTitle = document.getElementById("edit-tit").value.trim() || data.titulo;
+                data.titulo = newTitle;
+                data.autor = document.getElementById("edit-aut").value.trim();
+                data.capa = editTempCover;
+
+                store.put(data).onsuccess = () => {
+                    // Atualiza nome do livro nas marcações existentes
+                    const markStore = db.transaction(["trechos"], "readwrite").objectStore("trechos");
+                    markStore.openCursor().onsuccess = (ev) => {
+                        const c = ev.target.result;
+                        if (c) {
+                            if (c.value.livroId === editBookId && c.value.livro !== newTitle) {
+                                const updatedMark = c.value;
+                                updatedMark.livro = newTitle;
+                                c.update(updatedMark);
+                            }
+                            c.continue();
+                        }
+                    };
+                    closeEdit();
+                    showToast("Alterações salvas! ✨");
+                    renderBooks();
+                };
+            };
+        }
+
+        // Eventos da Caneta
+        dCanvas.addEventListener("mousedown", startDrawing);
+        dCanvas.addEventListener("mousemove", draw);
+        window.addEventListener("mouseup", stopDrawing);
+        dCanvas.addEventListener("touchstart", (e) => {
+            if (readerMode === "draw") { e.preventDefault(); startDrawing(e); }
+        }, { passive: false });
+        dCanvas.addEventListener("touchmove", (e) => {
+            if (readerMode === "draw") { e.preventDefault(); draw(e); }
+        }, { passive: false });
+        dCanvas.addEventListener("touchend", stopDrawing);
+    </script>
+</body>
+</html>
